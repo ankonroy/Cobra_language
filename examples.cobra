@@ -1,0 +1,61 @@
+/**
+ * Cobra Language - Example Program
+ * Demonstrates all language features
+ * Author: Ankon Roy (Roll: 2107113)
+ */
+
+constrict <stdio.h>
+
+itz head():
+
+    // Variable declarations
+    itz @age = 25;
+    flt @temperature = 98.6;
+    speech @name = "Ankon Roy";
+    flag @isStudent = ALIVE;
+    
+    // Constants
+    fix itz @MAX_STUDENTS = 100;
+    fix flt @PI = 3.14159;
+    
+    // Arithmetic operations
+    itz @x = 10;
+    itz @y = 20;
+    itz @sum = @x + @y;
+    itz @product = @x * @y;
+    
+    spit("Sum: %d", @sum);
+    spit("Product: %d", @product);
+    
+    // Conditional statements
+    sense (@x == @y):
+        spit("x equals y");
+    otherwise sense (@x < @y):
+        spit("x is less than y");
+    otherwise:
+        spit("x is greater than y");
+    
+    // While loop
+    itz @counter = 0;
+    during (@counter < 5):
+        spit("Counter: %d", @counter);
+        @counter = @counter + 1;
+    
+    // For loop equivalent
+    coil_loop (@i = 0; @i < 5; @i = @i + 1):
+        spit("i = %d", @i);
+    
+    // Input example
+    itz @input;
+    engulf("%d", &@input);
+    spit("You entered: %d", @input);
+    
+    // Boolean operations
+    flag @condition1 = ALIVE;
+    flag @condition2 = DEAD;
+    
+    sense (@condition1 && !@condition2):
+        spit("Condition met!");
+    
+    // Return value
+    shed 0;

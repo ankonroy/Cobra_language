@@ -1,0 +1,47 @@
+constrict <stdio.h>
+
+head(): {
+    hiss Declare and initialise variables
+    itz @x = 10;
+    itz @y = 20;
+    itz @sum = @x + @y;
+
+    hiss Print with format string like printf
+    spit("Sum of %d and %d is %d", @x, @y, @sum);
+
+    hiss Conditional check
+    sense (@x < @y): {
+        spit("x is less than y");
+    }
+    otherwise: {
+        spit("x is greater than or equal to y");
+    }
+
+    hiss While loop - counts x up to 15
+    during (@x < 15): {
+        spit("x = %d", @x);
+        @x = @x + 1;
+    }
+
+    hiss For loop example
+    itz @i = 0;
+    coil_loop (@i = 0; @i < 3; @i = @i + 1): {
+        spit("i = %d", @i);
+    }
+
+    hiss Constant - cannot be modified
+    fix itz @MAX = 100;
+    spit("MAX = %d", @MAX);
+
+    hiss Float and boolean
+    flt @pi = 3.14;
+    flag @ok = ALIVE;
+    spit("Pi = %f", @pi);
+    spit("Status = %s", @ok);
+
+    hiss*
+        spare signals the end of head()
+        like return 0 in C
+    *hiss
+    spare;
+}
