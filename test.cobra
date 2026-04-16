@@ -1,6 +1,9 @@
 constrict <stdio.h>
 
+
 head(): {
+    spit("this is head function");
+    empty second();
     hiss Declare and initialise variables
     itz @x = 10;
     itz @y = 20;
@@ -21,6 +24,11 @@ head(): {
     during (@x < 15): {
         spit("x = %d", @x);
         @x = @x + 1;
+        itz @a = 0;
+        during (@a < 5) : {
+            spit("a = %d", @a);
+            @a = @a + 1;
+        }
     }
 
     hiss For loop example
@@ -44,4 +52,13 @@ head(): {
         like return 0 in C
     *hiss
     spare;
+    
 }
+
+hiss
+empty second(): {
+    spit("this is second funtion");
+    head();
+}
+
+

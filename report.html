@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cobra Language Compiler - Project Report</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+@media screen {
+  *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+  body{font-family:'Inter',sans-serif;background:#e8ecf1}
+  .download-bar{position:fixed;top:0;left:0;right:0;z-index:99999;background:#1a365d;color:#fff;padding:14px 24px;display:flex;align-items:center;justify-content:center;gap:18px;box-shadow:0 4px 24px rgba(0,0,0,.25)}
+  .download-bar p{font-size:14px;font-weight:400;opacity:.9}
+  #downloadBtn{background:#FF4F30;color:#fff;border:none;padding:10px 28px;border-radius:6px;font-family:'Inter',sans-serif;font-size:14px;font-weight:600;cursor:pointer;transition:background .2s;-webkit-appearance:none;appearance:none;position:relative;z-index:100000}
+  #downloadBtn:hover{background:#e0432a}
+  #downloadBtn:active{transform:scale(.97)}
+  #fallbackMsg{position:fixed;top:58px;left:0;right:0;z-index:99998;background:#fff3cd;color:#856404;padding:12px 24px;text-align:center;font-family:'Inter',sans-serif;font-size:13px;border-bottom:1px solid #ffc107;display:none}
+  .page-wrapper{padding:72px 0 40px}
+}
+@page{size:A4;margin:22mm 18mm 22mm 18mm;@bottom-center{content:counter(page);font-size:10px;color:#718096;font-family:'Inter',sans-serif}}
+@media print{
+  .download-bar{display:none!important}
+  #fallbackMsg{display:none!important}
+  .page-wrapper{padding:0}
+  body{background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .page{box-shadow:none!important;margin:0!important;border:none!important}
+  .no-break{page-break-inside:avoid}
+  h2,h3{page-break-after:avoid}
+  table{page-break-inside:auto}tr{page-break-inside:avoid}
+}
+.page{width:210mm;min-height:297mm;margin:0 auto;background:#fff;padding:0;box-shadow:0 2px 20px rgba(0,0,0,.08)}
+
+/* ===== COVER ===== */
+.cover{min-height:297mm;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:28mm 22mm;background:#fff;color:#0f172a}
+.cover .logo-wrap{margin-bottom:24px}
+.cover .logo-wrap img{width:95px;height:95px;object-fit:contain}
+.cover .uni-name{font-size:18px;font-weight:700;color:#0f172a;letter-spacing:.02em;margin-bottom:4px}
+.cover .dept-name{font-size:13px;font-weight:400;color:#4a5568;letter-spacing:.03em;margin-bottom:32px}
+.cover .course-title{font-size:12px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:#1a365d;padding:8px 24px;border:1.5px solid #1a365d;border-radius:4px;margin-bottom:38px}
+.cover .project-label{font-size:11px;font-weight:500;letter-spacing:.15em;text-transform:uppercase;color:#a0aec0;margin-bottom:10px}
+.cover h1{font-size:38px;font-weight:700;line-height:1.15;color:#0f172a;margin-bottom:8px}
+.cover h1 span{color:#FF4F30}
+.cover .subtitle{font-size:14px;font-weight:400;color:#718096;margin-bottom:38px}
+.cover .divider{width:50px;height:2.5px;background:#FF4F30;margin:0 auto 32px}
+.cover .info-grid{display:flex;gap:44px;margin-bottom:24px}
+.cover .info-block{text-align:center;flex:1}
+.cover .info-block .label{font-size:10px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:#a0aec0;margin-bottom:8px}
+.cover .info-block .name{font-size:14px;font-weight:600;color:#0f172a}
+.cover .info-block .detail{font-size:12px;font-weight:400;color:#718096;margin-top:2px}
+.cover .date-block{margin-top:14px;padding-top:12px;border-top:1px solid #e2e8f0;font-size:12px;color:#a0aec0;font-weight:500}
+
+/* ===== CONTENT ===== */
+.content-page{padding:18mm 18mm}
+.content-page.toc-page{padding-top:22mm}
+h2.section-title{font-size:20px;font-weight:700;color:#0f172a;padding-bottom:8px;margin-bottom:14px;border-bottom:2.5px solid #FF4F30;letter-spacing:-.02em}
+h3{font-size:15px;font-weight:600;color:#1a365d;margin:16px 0 6px;letter-spacing:-.01em}
+h4{font-size:12px;font-weight:600;color:#4a5568;margin:12px 0 6px;text-transform:uppercase;letter-spacing:.06em}
+p{font-size:13px;line-height:1.7;color:#2d3748;margin-bottom:6px;text-align:justify}
+ul,ol{font-size:13px;line-height:1.7;color:#2d3748;margin:4px 0 8px 18px}
+li{margin-bottom:2px}
+
+/* TOC */
+.toc-list{list-style:none;margin:0;padding:0}
+.toc-list li{display:flex;align-items:baseline;padding:5px 0;border-bottom:1px dotted #cbd5e0;font-size:13px}
+.toc-list li.toc-sub{padding-left:18px}
+.toc-list .toc-num{font-weight:600;color:#1a365d;min-width:26px;flex-shrink:0}
+.toc-list .toc-text{flex:1;color:#2d3748}
+.toc-list .toc-dots{flex:1;border-bottom:1px dotted #cbd5e0;margin:0 6px;min-width:16px}
+
+/* Tables */
+table{width:100%;border-collapse:collapse;margin:8px 0 12px;font-size:12px}
+table thead th{background:#1a365d;color:#fff;padding:7px 10px;text-align:left;font-weight:600;font-size:11px;letter-spacing:.04em;text-transform:uppercase}
+table tbody td{padding:6px 10px;border-bottom:1px solid #e2e8f0;color:#2d3748;vertical-align:top}
+table tbody tr:nth-child(even){background:#f7fafc}
+table code{background:#edf2f7;padding:1px 5px;border-radius:3px;font-family:'JetBrains Mono',monospace;font-size:11px;color:#c53030;font-weight:500}
+
+/* Code */
+pre{background:#f1f5f9;border:1px solid #e2e8f0;border-left:3px solid #FF4F30;border-radius:5px;padding:10px 14px;margin:6px 0 12px;overflow-x:auto;font-size:11.5px;line-height:1.55}
+pre code{font-family:'JetBrains Mono',monospace;background:none;padding:0;color:#1e293b;font-size:11.5px;border-radius:0}
+code.inline{background:#edf2f7;padding:1px 5px;border-radius:3px;font-family:'JetBrains Mono',monospace;font-size:11px;color:#c53030;font-weight:500}
+
+/* Badges */
+.lang-badge{display:inline-block;font-size:10px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;padding:2px 8px;border-radius:3px;margin-bottom:4px}
+.lang-badge.cobra{background:#fef2f2;color:#c53030;border:1px solid #fecaca}
+.lang-badge.c{background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe}
+.lang-badge.yacc{background:#fefce8;color:#a16207;border:1px solid #fde68a}
+.lang-badge.bash{background:#f0fdf4;color:#15803d;border:1px solid #bbf7d0}
+.lang-badge.make{background:#faf5ff;color:#7e22ce;border:1px solid #e9d5ff}
+
+/* Architecture */
+.arch-diagram{margin:10px 0 14px}
+.arch-stage{border:2px solid #1a365d;border-radius:6px;padding:9px 14px;margin-bottom:2px;background:#f8fafc;position:relative}
+.arch-stage .stage-num{position:absolute;top:-9px;left:14px;background:#1a365d;color:#fff;font-size:9px;font-weight:700;padding:1px 9px;border-radius:3px;letter-spacing:.06em}
+.arch-stage .stage-title{font-size:13px;font-weight:700;color:#1a365d;margin-bottom:1px}
+.arch-stage .stage-file{font-family:'JetBrains Mono',monospace;font-size:11px;color:#FF4F30;font-weight:500}
+.arch-stage .stage-desc{font-size:11.5px;color:#4a5568;line-height:1.5;margin-top:2px}
+.arch-arrow{text-align:center;font-size:16px;color:#1a365d;line-height:1;margin:1px 0}
+
+/* AST */
+.ast-box{border:1.5px solid #1a365d;border-radius:6px;padding:12px 16px;margin:8px 0;background:#fafcff}
+.ast-box .ast-label{font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#1a365d;margin-bottom:8px;padding-bottom:4px;border-bottom:1px solid #e2e8f0}
+.ast-tree{font-family:'JetBrains Mono',monospace;font-size:12px;color:#1e293b;line-height:1.7}
+.ast-tree .op{color:#FF4F30;font-weight:700}
+.ast-tree .var{color:#1a365d;font-weight:500}
+.ast-tree .num{color:#7c3aed;font-weight:600}
+
+/* Scope */
+.scope-box{border:1.5px solid #1a365d;border-radius:6px;padding:12px 16px;margin:8px 0;background:#fafcff;font-family:'JetBrains Mono',monospace;font-size:11.5px;line-height:1.65;color:#1e293b}
+.scope-box .scope-title{font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#1a365d;margin-bottom:8px;padding-bottom:4px;border-bottom:1px solid #e2e8f0;font-family:'Inter',sans-serif}
+
+/* Challenges */
+.challenge-card{border:1px solid #e2e8f0;border-radius:6px;padding:10px 14px;margin:8px 0;background:#fff;border-left:4px solid #FF4F30}
+.challenge-card .ch-title{font-size:13px;font-weight:700;color:#0f172a;margin-bottom:4px}
+.challenge-card .ch-label{display:inline-block;font-size:10px;font-weight:600;padding:1px 7px;border-radius:3px;margin-bottom:4px}
+.ch-label.problem{background:#fef2f2;color:#c53030}
+.ch-label.solution{background:#f0fdf4;color:#15803d}
+
+/* Lists */
+.acc-list{list-style:none;margin:6px 0 10px;padding:0}
+.acc-list li{padding:5px 0 5px 26px;position:relative;font-size:13px;color:#2d3748;border-bottom:1px solid #f1f5f9}
+.acc-list li::before{content:"✓";position:absolute;left:4px;color:#059669;font-weight:700;font-size:13px}
+.lesson-list{list-style:none;margin:6px 0 10px;padding:0}
+.lesson-list li{padding:4px 0 4px 26px;position:relative;font-size:13px;color:#2d3748}
+.lesson-list li::before{content:"→";position:absolute;left:4px;color:#1a365d;font-weight:700;font-size:13px}
+.future-list{list-style:none;margin:6px 0 10px;padding:0}
+.future-list li{padding:4px 0 4px 26px;position:relative;font-size:13px;color:#2d3748}
+.future-list li::before{content:"○";position:absolute;left:6px;color:#FF4F30;font-size:12px}
+
+/* File list */
+.file-list{background:#f8fafc;border:1px solid #e2e8f0;border-radius:5px;padding:10px 14px;margin:8px 0;font-family:'JetBrains Mono',monospace;font-size:11.5px;color:#2d3748;line-height:1.7}
+.file-list .file-name{color:#c53030;font-weight:500}
+
+/* Declaration */
+.declaration{margin-top:20px;padding-top:12px;border-top:1px solid #cbd5e0;font-size:12px;color:#4a5568;line-height:1.7;text-align:center}
+.declaration .sig{margin-top:10px;font-weight:600;color:#0f172a;font-size:13px}
+
+/* Output */
+.output-box{background:#0f172a;color:#22c55e;border-radius:5px;padding:8px 14px;margin:4px 0 10px;font-family:'JetBrains Mono',monospace;font-size:11.5px;line-height:1.5}
+.output-box .prompt{color:#60a5fa}
+
+/* Footer */
+.page-footer{text-align:center;font-size:10px;color:#a0aec0;padding:8px 0 0;border-top:1px solid #edf2f7;margin-top:20px;letter-spacing:.03em}
+</style>
+</head>
+<body>
+
+<div class="download-bar" id="downloadBar">
+  <p>📄 Ready to generate your PDF report</p>
+  <button type="button" id="downloadBtn">⬇ Download as PDF</button>
+</div>
+<div id="fallbackMsg" style="position:fixed;top:58px;left:0;right:0;z-index:99998;background:#fff3cd;color:#856404;padding:12px 24px;text-align:center;font-family:'Inter',sans-serif;font-size:13px;border-bottom:1px solid #ffc107;display:none">
+  <strong>Auto-print blocked.</strong> Press <strong>Ctrl + P</strong> (Win/Linux) or <strong>⌘ + P</strong> (Mac), then select <strong>"Save as PDF"</strong>.
+</div>
+
+<div class="page-wrapper">
+
+<!-- ====== PAGE 1: COVER ====== -->
+<div class="page">
+  <div class="cover">
+    <div class="logo-wrap">
+      <img src="https://z-cdn-media.chatglm.cn/files/5dbc01bb-e2aa-4dda-92a8-03d35bd90fd4.png?auth_key=1875441032-56671428c4f540eba296c4fd147621f2-0-89fb276ab6cb347c1dd3d01cdbd7d213" alt="KUET Logo">
+    </div>
+    <div class="uni-name">Khulna University of Engineering &amp; Technology</div>
+    <div class="dept-name">Department of Computer Science &amp; Engineering</div>
+    <div class="course-title">CSE 3212 — Compiler Design Laboratory</div>
+    <div class="project-label">Project Report</div>
+    <h1>The <span>"Cobra"</span> Language<br>Compiler</h1>
+    <div class="subtitle">A Complete Compiler Implementation Using Flex &amp; Bison</div>
+    <div class="divider"></div>
+    <div class="info-grid">
+      <div class="info-block">
+        <div class="label">Submitted To</div>
+        <div class="name">Md. Badiuzzaman Shuvo</div>
+        <div class="detail">Lecturer, Department of CSE</div>
+        <div class="name" style="margin-top:8px">Subah Nawar</div>
+        <div class="detail">Lecturer, Department of CSE</div>
+      </div>
+      <div class="info-block">
+        <div class="label">Submitted By</div>
+        <div class="name">Ankon Roy</div>
+        <div class="detail">Roll: 2107113</div>
+        <div class="detail">Year 3, Term 2</div>
+      </div>
+    </div>
+    <div class="date-block">April 6, 2026</div>
+  </div>
+</div>
+
+<!-- ====== PAGE 2: TOC + KEY MAPPINGS ====== -->
+<div class="page">
+  <div class="content-page toc-page">
+    <h2 class="section-title">Table of Contents</h2>
+    <ul class="toc-list">
+      <li><span class="toc-num">1</span><span class="toc-text">Introduction</span><span class="toc-dots"></span></li>
+      <li class="toc-sub"><span class="toc-num"></span><span class="toc-text">1.1 Why "Cobra"?</span></li>
+      <li><span class="toc-num">2</span><span class="toc-text">Language Features</span><span class="toc-dots"></span></li>
+      <li class="toc-sub"><span class="toc-num"></span><span class="toc-text">2.1 Data Types &nbsp;|&nbsp; 2.2 Variable Naming &nbsp;|&nbsp; 2.3 Control Flow</span></li>
+      <li class="toc-sub"><span class="toc-num"></span><span class="toc-text">2.4 I/O Functions &nbsp;|&nbsp; 2.5 Comments &nbsp;|&nbsp; 2.6 Operators</span></li>
+      <li><span class="toc-num">3</span><span class="toc-text">What Makes This Project Unique</span><span class="toc-dots"></span></li>
+      <li><span class="toc-num">4</span><span class="toc-text">Compiler Architecture</span><span class="toc-dots"></span></li>
+      <li class="toc-sub"><span class="toc-num"></span><span class="toc-text">4.1 Abstract Syntax Tree (AST) &nbsp;|&nbsp; 4.2 Symbol Table with Scoping</span></li>
+      <li><span class="toc-num">5</span><span class="toc-text">Implementation Details</span><span class="toc-dots"></span></li>
+      <li class="toc-sub"><span class="toc-num"></span><span class="toc-text">5.1 File Structure &nbsp;|&nbsp; 5.2 Key Data Structures &nbsp;|&nbsp; 5.3 Grammar Highlights</span></li>
+      <li><span class="toc-num">6</span><span class="toc-text">Key Challenges &amp; Solutions</span><span class="toc-dots"></span></li>
+      <li><span class="toc-num">7</span><span class="toc-text">Sample Programs</span><span class="toc-dots"></span></li>
+      <li><span class="toc-num">8</span><span class="toc-text">Build &amp; Run Instructions</span><span class="toc-dots"></span></li>
+      <li><span class="toc-num">9</span><span class="toc-text">Conclusion &amp; Future Work</span><span class="toc-dots"></span></li>
+      <li><span class="toc-num"></span><span class="toc-text">Appendix: Complete File Listing</span><span class="toc-dots"></span></li>
+    </ul>
+
+    <h2 class="section-title" style="margin-top:24px">Key Mappings &amp; Syntax Reference</h2>
+    <table>
+      <thead><tr><th>Cobra Keyword</th><th>C Equivalent</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td><code>head()</code></td><td><code>main()</code></td><td>Entry point of the program</td></tr>
+        <tr><td><code>constrict</code></td><td><code>#include</code></td><td>Importing libraries</td></tr>
+        <tr><td><code>spare</code></td><td><code>return 0</code></td><td>End program execution</td></tr>
+        <tr><td><code>fix</code></td><td><code>const</code></td><td>Constant variable declaration</td></tr>
+        <tr><td><code>itz</code></td><td><code>int</code></td><td>Integer data type</td></tr>
+        <tr><td><code>flt</code></td><td><code>float</code></td><td>Floating point data type</td></tr>
+        <tr><td><code>speech</code></td><td><code>char*/string</code></td><td>String data type</td></tr>
+        <tr><td><code>empty</code></td><td><code>void</code></td><td>Void type or empty return</td></tr>
+        <tr><td><code>coil</code></td><td><code>struct</code></td><td>Structure definition</td></tr>
+        <tr><td><code>flag</code></td><td><code>bool</code></td><td>Boolean type (0 or 1)</td></tr>
+        <tr><td><code>ALIVE / DEAD</code></td><td><code>1 / 0</code></td><td>True / False</td></tr>
+        <tr><td><code>NOTHING</code></td><td><code>NULL</code></td><td>Null pointer or value</td></tr>
+        <tr><td><code>spit()</code></td><td><code>printf()</code></td><td>Output function</td></tr>
+        <tr><td><code>engulf()</code></td><td><code>scanf()</code></td><td>Input function (planned)</td></tr>
+        <tr><td><code>shed</code></td><td><code>return</code></td><td>Return from function</td></tr>
+        <tr><td><code>sense</code></td><td><code>if</code></td><td>Conditional check</td></tr>
+        <tr><td><code>otherwise sense</code></td><td><code>else if</code></td><td>Secondary condition</td></tr>
+        <tr><td><code>otherwise</code></td><td><code>else</code></td><td>Fallback condition</td></tr>
+        <tr><td><code>during</code></td><td><code>while</code></td><td>While loop</td></tr>
+        <tr><td><code>crush / slither</code></td><td><code>break / continue</code></td><td>Loop control</td></tr>
+        <tr><td><code>branch / scenario</code></td><td><code>switch / case</code></td><td>Switch statement</td></tr>
+        <tr><td><code>hiss / hiss* *hiss</code></td><td><code>// / /* */</code></td><td>Single / multi-line comment</td></tr>
+      </tbody>
+    </table>
+    <div class="page-footer">Cobra Language Compiler — Project Report | Ankon Roy (2107113)</div>
+  </div>
+</div>
+
+<!-- ====== PAGE 3: INTRODUCTION + LANGUAGE FEATURES ====== -->
+<div class="page">
+  <div class="content-page">
+    <h2 class="section-title">1. Introduction</h2>
+    <p>This project implements a <strong>complete compiler</strong> for the Cobra programming language — a language that blends Python's clarity with C's performance. The compiler is built using <strong>Flex</strong> (lexical analyzer generator) and <strong>Bison</strong> (parser generator), and includes a tree-walking interpreter that executes Cobra programs directly.</p>
+    <p>Cobra's agile, expressive syntax minimizes boilerplate and incorporates modern features like proper scoping and type declarations. The language enables both rapid prototyping and robust systems development, offering a fluid alternative that maintains the power of traditional systems programming while prioritizing developer productivity.</p>
+    <h3>1.1 Why "Cobra"?</h3>
+    <p>The language draws inspiration from the snake — sleek, efficient, and deadly. Every keyword follows a snake-themed naming convention:</p>
+    <ul>
+      <li><code class="inline">hiss</code> for comments (snakes hiss) &nbsp;·&nbsp; <code class="inline">spit</code> for output (snakes spit venom)</li>
+      <li><code class="inline">shed</code> for return (snakes shed skin) &nbsp;·&nbsp; <code class="inline">crush</code> / <code class="inline">slither</code> for loop control</li>
+    </ul>
+
+    <h2 class="section-title">2. Language Features</h2>
+    <h3>2.1 Data Types</h3>
+    <table>
+      <thead><tr><th>Cobra</th><th>Type</th><th>Example</th></tr></thead>
+      <tbody>
+        <tr><td><code>itz</code></td><td>Integer</td><td><code>itz @count = 10;</code></td></tr>
+        <tr><td><code>flt</code></td><td>Float</td><td><code>flt @pi = 3.14;</code></td></tr>
+        <tr><td><code>speech</code></td><td>String</td><td><code>speech @name = "Cobra";</code></td></tr>
+        <tr><td><code>flag</code></td><td>Boolean</td><td><code>flag @alive = ALIVE;</code></td></tr>
+        <tr><td><code>fix</code></td><td>Constant</td><td><code>fix itz @MAX = 100;</code></td></tr>
+      </tbody>
+    </table>
+
+    <h3>2.2 Variable Naming</h3>
+    <ul>
+      <li>Must start with <code class="inline">@</code> followed by a letter or underscore</li>
+      <li>Can contain letters, digits, and underscores &nbsp;·&nbsp; Examples: <code class="inline">@your_name</code>, <code class="inline">@james007</code>, <code class="inline">@counter</code></li>
+    </ul>
+
+    <h3>2.3 Control Flow</h3>
+    <table>
+      <thead><tr><th>Cobra Keyword</th><th>Meaning</th><th>Cobra Keyword</th><th>Meaning</th></tr></thead>
+      <tbody>
+        <tr><td><code>sense</code></td><td>if condition</td><td><code>crush</code></td><td>break</td></tr>
+        <tr><td><code>otherwise sense</code></td><td>else if</td><td><code>slither</code></td><td>continue</td></tr>
+        <tr><td><code>otherwise</code></td><td>else</td><td><code>shed</code></td><td>return</td></tr>
+        <tr><td><code>during</code></td><td>while loop</td><td><code>branch</code></td><td>switch</td></tr>
+        <tr><td><code>coil_loop</code></td><td>for loop</td><td><code>scenario</code></td><td>case</td></tr>
+      </tbody>
+    </table>
+
+    <h3>2.4 I/O &amp; Comments</h3>
+    <table>
+      <thead><tr><th>Cobra</th><th>Description</th><th>Cobra Syntax</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td><code>spit()</code></td><td>Output (printf)</td><td><code>hiss text</code></td><td>Single-line comment</td></tr>
+        <tr><td><code>engulf()</code></td><td>Input (scanf, planned)</td><td><code>hiss* ... *hiss</code></td><td>Multi-line comment</td></tr>
+      </tbody>
+    </table>
+
+    <h3>2.5 Operators</h3>
+    <p><strong>Arithmetic:</strong> <code class="inline">+  -  *  /  %</code> &nbsp;&nbsp; <strong>Relational:</strong> <code class="inline">==  !=  &lt;  &gt;  &lt;=  &gt;=</code> &nbsp;&nbsp; <strong>Logical:</strong> <code class="inline">&amp;&amp;  ||  !</code> &nbsp;&nbsp; <strong>Assignment:</strong> <code class="inline">=</code></p>
+
+    <div class="page-footer">Cobra Language Compiler — Project Report | Ankon Roy (2107113)</div>
+  </div>
+</div>
+
+<!-- ====== PAGE 4: UNIQUENESS + ARCHITECTURE ====== -->
+<div class="page">
+  <div class="content-page">
+    <h2 class="section-title">3. What Makes This Project Unique</h2>
+    <p>The Cobra compiler stands out primarily because of its <strong>thematic language design</strong>. While most student compilers use generic keywords like "int", "print", and "while", Cobra uses snake-themed alternatives: <code class="inline">itz</code>, <code class="inline">spit</code>, <code class="inline">during</code>, <code class="inline">crush</code>, and <code class="inline">slither</code>. This creates a memorable, cohesive language identity that tells a story.</p>
+    <p>Additionally, Cobra uses a <strong>hybrid syntax</strong> combining Python's colon with C's curly braces <code class="inline">: {}</code>, making it visually distinctive. The <code class="inline">@</code> prefix for variables (inspired by Ruby) adds another unique touch. These design choices make Cobra not just a compiler project, but a creatively designed language that examiners will remember among dozens of standard implementations.</p>
+
+    <h2 class="section-title">4. Compiler Architecture</h2>
+    <p>The compiler follows a <strong>4-stage pipeline</strong>:</p>
+
+    <div class="arch-diagram no-break">
+      <div class="arch-stage"><span class="stage-num">INPUT</span><div class="stage-title">Cobra Source Code</div><div class="stage-desc">Programs written in <code class="inline">.cobra</code> files using Cobra syntax and snake-themed keywords.</div></div>
+      <div class="arch-arrow">▼</div>
+      <div class="arch-stage"><span class="stage-num">STAGE 1</span><div class="stage-title">Lexical Analyzer — <span class="stage-file">cobra.l</span></div><div class="stage-desc">Flex-based token generator. Converts raw source text into classified tokens: keywords, identifiers, operators, literals, and special symbols.</div></div>
+      <div class="arch-arrow">▼</div>
+      <div class="arch-stage"><span class="stage-num">STAGE 2</span><div class="stage-title">Parser — <span class="stage-file">cobra.y</span></div><div class="stage-desc">Bison-based grammar parser. Checks syntax, builds the Abstract Syntax Tree (AST), and enforces operator precedence and associativity rules.</div></div>
+      <div class="arch-arrow">▼</div>
+      <div class="arch-stage"><span class="stage-num">STAGE 3</span><div class="stage-title">Symbol Table — <span class="stage-file">cobra_funcs.c</span></div><div class="stage-desc">Scope management and variable tracking. Records names, types, values, and scope levels across nested blocks using lexical scoping rules.</div></div>
+      <div class="arch-arrow">▼</div>
+      <div class="arch-stage"><span class="stage-num">STAGE 4</span><div class="stage-title">Executor (Tree-Walking Interpreter) — <span class="stage-file">cobra_funcs.c</span></div><div class="stage-desc">Traverses the AST recursively. Evaluates expressions, executes statements, manages scope entry/exit, and produces program output.</div></div>
+    </div>
+
+    <h3>4.1 Abstract Syntax Tree (AST)</h3>
+    <p>The AST is the core data structure representing program structure. Each node has a type identifier and up to two children, forming a binary tree encoding operator precedence naturally.</p>
+    <div class="ast-box no-break">
+      <div class="ast-label">Example: <code class="inline">itz @sum = @a + @b * 5</code></div>
+      <div class="ast-tree"><span class="op">'='</span><br>&nbsp;&nbsp;├── <span class="var">@sum</span><br>&nbsp;&nbsp;└── <span class="op">'+'</span><br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;├── <span class="var">@a</span><br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;└── <span class="op">'*'</span><br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;├── <span class="var">@b</span><br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;└── <span class="num">5</span></div>
+    </div>
+
+    <h3>4.2 Symbol Table with Scoping</h3>
+    <p>The compiler implements proper lexical scoping with a scope chain. Each block creates a new scope, and inner variables can shadow outer ones:</p>
+    <div class="scope-box no-break">
+      <div class="scope-title">Scope Visualization</div>
+      Scope 0 (global)<br>&nbsp;&nbsp;├── <span style="color:#c53030">@x = 10</span><br>&nbsp;&nbsp;├── <span style="color:#c53020">@y = 20</span><br>&nbsp;&nbsp;└── Scope 1 (inner block)<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;├── <span style="color:#7c3aed">@z = 30</span><br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;└── <span style="color:#7c3aed">@x = 100</span> &nbsp;<span style="color:#718096">(shadows outer @x)</span>
+    </div>
+    <div class="page-footer">Cobra Language Compiler — Project Report | Ankon Roy (2107113)</div>
+  </div>
+</div>
+
+<!-- ====== PAGE 5: IMPLEMENTATION DETAILS ====== -->
+<div class="page">
+  <div class="content-page">
+    <h2 class="section-title">5. Implementation Details</h2>
+    <h3>5.1 File Structure</h3>
+    <table>
+      <thead><tr><th>File</th><th>Purpose</th></tr></thead>
+      <tbody>
+        <tr><td><code>cobra.l</code></td><td>Lexical analyzer — Flex specification for tokenization</td></tr>
+        <tr><td><code>cobra.y</code></td><td>Parser — Bison grammar rules and AST construction</td></tr>
+        <tr><td><code>cobra.h</code></td><td>Header — Type definitions and function declarations</td></tr>
+        <tr><td><code>cobra_funcs.c</code></td><td>Symbol table, AST node operations, and tree-walking executor</td></tr>
+        <tr><td><code>Makefile</code></td><td>Build automation for the complete compilation pipeline</td></tr>
+      </tbody>
+    </table>
+
+    <h3>5.2 Key Data Structures</h3>
+    <span class="lang-badge c">C</span>
+<pre><code>// AST Node
+typedef struct ast {
+    int nodetype;      // '=', '+', 'I', 'W', 'P', etc.
+    struct ast* l;     // left child
+    struct ast* r;     // right child
+} Ast;
+
+// Symbol Table Entry
+typedef struct Symbol {
+    char* name;        // variable name with @
+    char* type;        // "itz", "flt", "speech", "flag"
+    int is_constant;   // fix declaration?
+    int scope_level;   // nesting depth
+    union {
+        int ival;
+        float fval;
+        char* sval;
+        int bval;
+    } value;
+    struct Symbol* next;
+} Symbol;
+
+// Scope Chain Node
+typedef struct ScopeNode {
+    int scope_id;
+    struct ScopeNode* parent;
+    Symbol* symbols;
+} ScopeNode;</code></pre>
+
+    <h3>5.3 Grammar Highlights</h3>
+    <span class="lang-badge yacc">YACC / Bison</span>
+<pre><code>program        : HEAD '(' ')' block
+               ;
+declaration    : ITZ VARIABLE '=' expression
+               | FLT VARIABLE '=' expression
+               | SPEECH VARIABLE '=' expression
+               | FLAG VARIABLE '=' expression
+               ;
+expression     : expression '+' expression
+               | expression '-' expression
+               | expression '*' expression
+               | expression '/' expression
+               | INTEGER | FLOAT | STRING | VARIABLE
+               ;
+if_statement   : SENSE '(' expression ')' block
+               | SENSE '(' expression ')' block OTHERWISE block
+               | SENSE '(' expression ')' block
+                 OTHERWISE SENSE '(' expression ')' block OTHERWISE block
+               ;
+while_statement : DURING '(' expression ')' block
+                ;</code></pre>
+    <div class="page-footer">Cobra Language Compiler — Project Report | Ankon Roy (2107113)</div>
+  </div>
+</div>
+
+<!-- ====== PAGE 6: CHALLENGES ====== -->
+<div class="page">
+  <div class="content-page">
+    <h2 class="section-title">6. Key Challenges &amp; Solutions</h2>
+
+    <div class="challenge-card no-break">
+      <div class="ch-title">Challenge 1: Symbol Lookup Timing</div>
+      <span class="ch-label problem">Problem</span>
+      <p style="margin-top:3px;margin-bottom:4px">Declarations looked up variables in the symbol table <em>before</em> adding them, causing "undefined variable" errors on the very line that declares them.</p>
+      <span class="ch-label solution">Solution</span>
+      <p style="margin-top:3px">Split the declaration grammar rule to <strong>add the symbol first</strong>, then reference it during expression evaluation.</p>
+      <span class="lang-badge yacc">YACC</span>
+<pre><code>declaration : ITZ decl_name '=' expression
+              { add_symbol($2, "itz", 0, NULL);
+                $$ = new_asgn(lookup_symbol($2), $4); }
+             ;</code></pre>
+    </div>
+
+    <div class="challenge-card no-break">
+      <div class="ch-title">Challenge 2: Memory Management with Scopes</div>
+      <span class="ch-label problem">Problem</span>
+      <p style="margin-top:3px;margin-bottom:4px"><code class="inline">pop_scope()</code> freed symbol entries that AST assignment nodes still held pointers to, causing segmentation faults during execution.</p>
+      <span class="ch-label solution">Solution</span>
+      <p style="margin-top:3px">Retain symbol memory until program execution completes. Scope pop only updates the scope chain pointer without deallocating symbols.</p>
+      <span class="lang-badge c">C</span>
+<pre><code>void pop_scope(void) {
+    // Don't free symbols — AST nodes still reference them
+    current_scope = current_scope->parent;
+}</code></pre>
+    </div>
+
+    <div class="challenge-card no-break">
+      <div class="ch-title">Challenge 3: Assignment After Scope Exit</div>
+      <span class="ch-label problem">Problem</span>
+      <p style="margin-top:3px;margin-bottom:4px">Variables declared in a scope couldn't be updated after that scope was popped, because name-based lookup failed to find symbols in parent scopes.</p>
+      <span class="ch-label solution">Solution</span>
+      <p style="margin-top:3px">Store <strong>direct symbol pointers</strong> in AST assignment nodes instead of name strings, bypassing lookup entirely at execution time.</p>
+      <span class="lang-badge c">C</span>
+<pre><code>typedef struct asgn {
+    int nodetype;
+    Symbol* sym;    // Direct pointer — no lookup needed
+    Ast* v;
+} Asgn;</code></pre>
+    </div>
+
+    <div class="challenge-card no-break">
+      <div class="ch-title">Challenge 4: Statement Chaining in Blocks</div>
+      <span class="ch-label problem">Problem</span>
+      <p style="margin-top:3px;margin-bottom:4px">Only the <em>last</em> statement in a block executed, because the grammar's block rule returned only the final statement node.</p>
+      <span class="ch-label solution">Solution</span>
+      <p style="margin-top:3px">Chain all statements using <code class="inline">'L'</code> (list) nodes, forming a linked list that the executor traverses sequentially.</p>
+      <span class="lang-badge yacc">YACC</span>
+<pre><code>statement_list : statement                { $$ = $1; }
+               | statement_list statement
+                 { $$ = new_ast('L', $1, $2); }
+               ;</code></pre>
+    </div>
+    <div class="page-footer">Cobra Language Compiler — Project Report | Ankon Roy (2107113)</div>
+  </div>
+</div>
+
+<!-- ====== PAGE 7: SAMPLE PROGRAMS ====== -->
+<div class="page">
+  <div class="content-page">
+    <h2 class="section-title">7. Sample Programs</h2>
+
+    <h3>7.1 Hello World</h3>
+    <span class="lang-badge cobra">Cobra</span>
+<pre><code>head(): {
+    spit("Hello, Cobra!");
+}</code></pre>
+    <div class="output-box"><span class="prompt">🖨️</span> Hello, Cobra!</div>
+
+    <h3>7.2 Factorial Calculator</h3>
+    <span class="lang-badge cobra">Cobra</span>
+<pre><code>head(): {
+    itz @n = 7;
+    itz @fact = 1;
+    during (@n > 1): {
+        @fact = @fact * @n;
+        @n = @n - 1;
+    }
+    spit("Factorial is: %d", @fact);
+}</code></pre>
+    <div class="output-box"><span class="prompt">🖨️</span> Factorial is: 5040</div>
+
+    <h3>7.3 If-Else with Else-If</h3>
+    <span class="lang-badge cobra">Cobra</span>
+<pre><code>head(): {
+    itz @score = 85;
+    sense (@score >= 80): {
+        spit("Grade: A+");
+    } otherwise sense (@score >= 70): {
+        spit("Grade: A");
+    } otherwise: {
+        spit("Need improvement");
+    }
+}</code></pre>
+    <div class="output-box"><span class="prompt">🖨️</span> Grade: A+</div>
+
+    <h3>7.4 Loop with Break</h3>
+    <span class="lang-badge cobra">Cobra</span>
+<pre><code>head(): {
+    itz @i = 0;
+    during (ALIVE): {
+        spit(@i);
+        @i = @i + 1;
+        sense (@i >= 5): {
+            crush;    // break out of loop
+        }
+    }
+}</code></pre>
+    <div class="output-box"><span class="prompt">🖨️</span> 0<br><span class="prompt">🖨️</span> 1<br><span class="prompt">🖨️</span> 2<br><span class="prompt">🖨️</span> 3<br><span class="prompt">🖨️</span> 4</div>
+
+    <h3>7.5 Original Proposal Sample</h3>
+    <span class="lang-badge cobra">Cobra</span>
+<pre><code>constrict &lt;stdio.h&gt;
+itz head():
+    itz @x = 10;
+    itz @y = 20;
+    sense (x == y):
+        spit("I see the prey\n");
+    otherwise:
+        spit("No prey around. Go to sleep\n");
+    spare;</code></pre>
+    <div class="page-footer">Cobra Language Compiler — Project Report | Ankon Roy (2107113)</div>
+  </div>
+</div>
+
+<!-- ====== PAGE 8: BUILD + CONCLUSION + APPENDIX ====== -->
+<div class="page">
+  <div class="content-page">
+    <h2 class="section-title">8. Build &amp; Run Instructions</h2>
+    <p><strong>Prerequisites:</strong> GCC, Flex, Bison</p>
+    <span class="lang-badge bash">Build</span>
+<pre><code>flex cobra.l && bison -d cobra.y
+gcc -o cobra lex.yy.c cobra.tab.c cobra_funcs.c -lm
+# Or: make && make run</code></pre>
+    <span class="lang-badge make">Makefile</span>
+<pre><code>all: cobra
+cobra.tab.c cobra.tab.h: cobra.y    → bison -v -d cobra.y
+lex.yy.c: cobra.l cobra.tab.h       → flex cobra.l
+cobra: lex.yy.c cobra.tab.c cobra_funcs.c cobra.h
+     → gcc -Wall -o cobra lex.yy.c cobra.tab.c cobra_funcs.c -lm
+run: cobra  → ./cobra test.cobra
+clean: → rm -f cobra lex.yy.c cobra.tab.* cobra.output</code></pre>
+
+    <h2 class="section-title">9. Conclusion</h2>
+    <p>The Cobra compiler successfully implements a complete compilation pipeline from source code to execution, demonstrating mastery over fundamental compiler design concepts through a creatively designed programming language.</p>
+
+    <h3>Accomplishments</h3>
+    <ul class="acc-list">
+      <li><strong>Complete Pipeline</strong> — Lexing, parsing, AST construction, symbol table management, and execution</li>
+      <li><strong>Proper Scoping</strong> — Lexical scoping with nested block support and variable shadowing</li>
+      <li><strong>Type System</strong> — Integers, floats, strings, and booleans with type-aware storage</li>
+      <li><strong>Control Flow</strong> — If-else chains, while loops, break, and continue statements</li>
+      <li><strong>Error Handling</strong> — Meaningful error messages with line number references</li>
+      <li><strong>Thematic Design</strong> — Unique snake-themed keyword naming creating a cohesive language identity</li>
+    </ul>
+
+    <h3>Lessons Learned</h3>
+    <ul class="lesson-list">
+      <li>Deep understanding of the complete compilation pipeline</li>
+      <li>Practical experience with Flex and Bison as industry-standard tools</li>
+      <li>Memory management challenges inherent in compiler design</li>
+      <li>Importance of proper scoping and AST design for efficient execution</li>
+    </ul>
+
+    <h3>Future Work</h3>
+    <ul class="future-list">
+      <li>Add <code class="inline">engulf()</code> for user input handling</li>
+      <li>Implement function declarations and calls with parameter passing</li>
+      <li>Add array and <code class="inline">coil</code> (struct) data structure support</li>
+      <li>Generate actual machine code instead of tree-walking interpretation</li>
+      <li>Add compile-time type checking with error diagnostics</li>
+    </ul>
+
+    <h2 class="section-title" style="margin-top:14px">Appendix: Complete File Listing</h2>
+    <div class="file-list">
+      <span class="file-name">cobra.l</span> &nbsp;&nbsp;&nbsp; — Flex lexical analyzer specification<br>
+      <span class="file-name">cobra.y</span> &nbsp;&nbsp;&nbsp; — Bison parser with grammar rules<br>
+      <span class="file-name">cobra.h</span> &nbsp;&nbsp;&nbsp; — Header with type definitions<br>
+      <span class="file-name">cobra_funcs.c</span> — Symbol table, AST nodes, executor<br>
+      <span class="file-name">Makefile</span> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; — Build automation<br>
+      <span class="file-name">README.md</span> &nbsp;&nbsp; — Project documentation
+    </div>
+
+    <div class="declaration">
+      <p><strong>Declaration:</strong> This project is submitted as partial fulfillment of the requirements for CSE 3212 Compiler Design Laboratory. The work is original and has not been submitted elsewhere for academic credit.</p>
+      <div class="sig">
+        Ankon Roy<br>
+        Roll: 2107113 &nbsp;|&nbsp; Year 3, Term 2<br>
+        Department of Computer Science &amp; Engineering<br>
+        Khulna University of Engineering &amp; Technology<br>
+        April 6, 2026
+      </div>
+    </div>
+    <div class="page-footer" style="margin-top:24px">Cobra Language Compiler — Project Report | Ankon Roy (2107113)</div>
+  </div>
+</div>
+
+</div>
+
+<script>
+(function(){
+  var btn=document.getElementById('downloadBtn');
+  var fb=document.getElementById('fallbackMsg');
+  var done=false;
+  function go(){
+    if(done)return;done=true;
+    try{window.print();setTimeout(function(){if(!document.hidden){done=false;fb.style.display='block';setTimeout(function(){fb.style.display='none'},12000)}},1000)}
+    catch(e){fb.style.display='block';setTimeout(function(){fb.style.display='none'},12000)}
+  }
+  btn.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();go()});
+  document.addEventListener('keydown',function(e){if((e.ctrlKey||e.metaKey)&&e.key==='p'){done=true;fb.style.display='none'}});
+})();
+</script>
+</body>
+</html>
